@@ -6,7 +6,13 @@ Disk tools tell you a folder is 40 GB. whybig also tells you what it is and whet
 
 ## Try it
 
-On a Mac, Apple Silicon or Intel:
+If you have Node:
+
+```
+npx whybig --demo
+```
+
+Without it, on a Mac (Apple Silicon or Intel):
 
 ```
 curl -L https://github.com/Sha-Dox/whybig/releases/latest/download/whybig-macos.tar.gz | tar xz
