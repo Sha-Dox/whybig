@@ -6,20 +6,31 @@ Disk tools tell you a folder is 40 GB. whybig also tells you what it is and whet
 
 ## Try it
 
-You need [Rust](https://rustup.rs) 1.88 or newer.
+On a Mac, Apple Silicon or Intel:
 
 ```
-cargo build --release
-./target/release/whybig --demo
+curl -L https://github.com/Sha-Dox/whybig/releases/latest/download/whybig-macos.tar.gz | tar xz
+./whybig --demo
 ```
+
+On Linux, only the demo is worth running for now, because the rules are written for macOS:
+
+```
+curl -L https://github.com/Sha-Dox/whybig/releases/latest/download/whybig-linux-x86_64.tar.gz | tar xz
+./whybig --demo
+```
+
+There is a `linux-arm64` build too. All of them are on the [releases page](https://github.com/Sha-Dox/whybig/releases/latest).
 
 `--demo` shows a made-up disk, so it never reads or deletes your files. Without it, whybig scans your home folder, or the folder you give it:
 
 ```
-whybig
-whybig ~/code
-whybig --plain ~/code     # print the result and exit
+./whybig
+./whybig ~/code
+./whybig --plain ~/code     # print the result and exit
 ```
+
+To build it yourself, install [Rust](https://rustup.rs) 1.88 or newer and run `cargo build --release`. The program ends up in `target/release`.
 
 ## Keys
 
