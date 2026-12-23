@@ -1,0 +1,18 @@
+{
+  "name": "whybig",
+  "version": "0.1.0",
+  "description": "Shows what's filling your disk, and whether you can delete it",
+  "keywords": ["disk", "disk-usage", "cleanup", "macos", "tui", "terminal"],
+  "homepage": "https://github.com/Sha-Dox/whybig",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Sha-Dox/whybig.git",
+    "directory": "npm"
+  },
+  "author": "Sha-dox",
+  "bin": { "whybig": "bin/whybig.js" },
+  "files": ["bin", "native"],
+  "os": ["darwin", "linux"],
+  "cpu": ["x64", "arm64"],
+  "engines": { "node": ">=16" }
+}
