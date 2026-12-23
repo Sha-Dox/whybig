@@ -1,0 +1,60 @@
+# The disk shown by --demo: size in MB, number of files, path.
+# A path ending in / is a folder full of small files.
+22400 48210 ~/Library/Developer/Xcode/DerivedData/Shelf-dvqkxhzbnmaw/Build/
+4100 310 ~/Library/Developer/Xcode/DerivedData/Shelf-dvqkxhzbnmaw/Index.noindex/
+7900 16120 ~/Library/Developer/Xcode/DerivedData/Orbit-bqtyrmcplsde/Build/
+3650 5200 ~/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/
+6100 21900 ~/Library/Developer/Xcode/iOS DeviceSupport/iPhone15,2 26.1 (23B85)/
+5800 21400 ~/Library/Developer/Xcode/iOS DeviceSupport/iPhone15,2 18.6 (22G86)/
+2300 840 ~/Library/Developer/Xcode/Archives/2026-08-14/
+9200 61200 ~/Library/Developer/CoreSimulator/Devices/4F1B6C0E-1D7A-4C53-9C0B-7E3A5D21F0A8/
+1700 9300 ~/Library/Developer/CoreSimulator/Devices/A09E77D2-5B3C-4E1F-8F64-2C9B8D6E4410/
+11200 1 ~/Library/Containers/com.docker.docker/Data/vms/0/data/Docker.raw
+140 620 ~/Library/Containers/com.docker.docker/Data/log/
+890 4100 ~/Library/Containers/com.apple.mail/
+14300 28700 ~/Library/Application Support/MobileSync/Backup/00008120-000A4D3E1E47C01E/
+3900 2100 ~/Library/Application Support/Spotify/PersistentCache/
+2700 6400 ~/Library/Application Support/minecraft/saves/
+610 900 ~/Library/Application Support/minecraft/versions/
+2100 8800 ~/Library/Application Support/Slack/
+1450 3300 ~/Library/Application Support/Tessel/
+3400 240 ~/Library/Caches/Homebrew/downloads/
+2900 14100 ~/Library/Caches/com.spotify.client/
+1900 11200 ~/Library/Caches/JetBrains/PyCharm2026.2/
+1250 9900 ~/Library/Caches/go-build/
+1120 1400 ~/Library/Caches/ms-playwright/
+5200 7100 ~/Library/Messages/Attachments/
+18 12 ~/Library/Messages/
+380 1900 ~/Library/Logs/
+2600 41200 ~/code/shelf-web/node_modules/
+410 1900 ~/code/shelf-web/.next/
+96 2300 ~/code/shelf-web/.git/
+0.1 1 ~/code/shelf-web/package.json
+12 140 ~/code/shelf-web/src/
+6900 88400 ~/code/old/hackathon-2024/node_modules/
+0.1 1 ~/code/old/hackathon-2024/package.json
+44 80 ~/code/old/hackathon-2024/public/
+4500 52300 ~/code/old/portfolio-v2/node_modules/
+0.1 1 ~/code/old/portfolio-v2/package.json
+7300 12800 ~/code/raytracer/target/
+0.1 1 ~/code/raytracer/Cargo.toml
+31 60 ~/code/raytracer/renders/
+3800 24600 ~/code/digits/.venv/
+0.1 1 ~/code/digits/.venv/pyvenv.cfg
+1600 1 ~/code/digits/train.bin
+4700 1 ~/.ollama/models/blobs/sha256-6a0746a1ec1a
+2000 1 ~/.ollama/models/blobs/sha256-dde5aa3fc5ff
+1300 31800 ~/.cargo/registry/
+2400 38100 ~/.rustup/toolchains/stable-aarch64-apple-darwin/
+760 7900 ~/.npm/_cacache/
+21800 18400 ~/Pictures/Photos Library.photoslibrary/originals/
+1900 6200 ~/Pictures/Photos Library.photoslibrary/resources/
+8600 1 ~/Movies/kite trip.mov
+3100 1 ~/Movies/birthday final FINAL.mp4
+6200 1 ~/Downloads/ubuntu-26.04-desktop-arm64.iso
+1400 1 ~/Downloads/Blender-5.0-arm64.dmg
+820 230 ~/Downloads/
+2900 1 ~/Desktop/Screen Recording 2026-11-02 at 21.14.07.mov
+210 164 ~/Desktop/
+1700 3100 ~/Documents/
+940 14 ~/Music/

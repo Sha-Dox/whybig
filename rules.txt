@@ -1,0 +1,524 @@
+# What whybig knows about.
+#
+# [Name shown to the user]
+# path:     where it is. Can be repeated. ~ is the home folder and * matches
+#           within one folder name. A path that doesn't start with ~ or /
+#           matches anywhere in your own folders, but not inside ~/Library,
+#           hidden folders, apps or the system.
+# beside:   only match if this file sits next to the folder
+# contains: only match if this file is directly inside the folder
+# safety:   safe, careful or keep
+# what:     what it is, in plain words
+# lose:     what happens if it is deleted
+# hint:     a better way to clean it up, if there is one (optional)
+# only:     "folder" if the label must not apply to the things inside it
+#
+# safe means a tool recreates it during normal use. If you have to think about
+# it, it's careful.
+
+
+# --- Apple development
+
+[Developer files]
+path: ~/Library/Developer
+path: ~/Library/Developer/Xcode
+path: ~/Library/Developer/CoreSimulator
+only: folder
+safety: keep
+what: Everything Xcode and the simulators store.
+lose: Look inside. The big folders in here can usually be cleaned up one by one.
+
+[Xcode DerivedData]
+path: ~/Library/Developer/Xcode/DerivedData
+safety: safe
+what: Build files Xcode makes.
+lose: They come back the next time you build, but that build is slower.
+
+[Xcode archives]
+path: ~/Library/Developer/Xcode/Archives
+safety: careful
+what: Finished builds of apps you archived for release.
+lose: You need these to read crash reports from versions you already shipped.
+hint: Delete old ones in Xcode under Window > Organizer.
+
+[Xcode device support]
+path: ~/Library/Developer/Xcode/iOS DeviceSupport
+path: ~/Library/Developer/Xcode/watchOS DeviceSupport
+path: ~/Library/Developer/Xcode/tvOS DeviceSupport
+safety: safe
+what: Debug symbols copied from each iPhone, iPad or watch you plugged in.
+lose: Xcode copies them again when you connect the device. That takes a few minutes.
+
+[Simulator devices]
+path: ~/Library/Developer/CoreSimulator/Devices
+safety: careful
+what: The simulated iPhones and iPads that Xcode uses, with the apps and data on them.
+lose: Anything you installed or saved inside a simulator is gone.
+hint: xcrun simctl delete unavailable
+
+[Simulator caches]
+path: ~/Library/Developer/CoreSimulator/Caches
+safety: safe
+what: Temporary files that make simulators start faster.
+lose: The next simulator launch is slower.
+
+[Simulator runtimes]
+path: /Library/Developer/CoreSimulator
+safety: careful
+what: Downloaded iOS, watchOS and tvOS versions for the simulator.
+lose: You have to download a runtime again before you can use it, and they are several GB each.
+hint: Remove them in Xcode under Settings > Components.
+
+[CocoaPods cache]
+path: ~/Library/Caches/CocoaPods
+path: ~/.cocoapods/repos
+safety: safe
+what: Downloaded copies of iOS libraries.
+lose: The next pod install downloads them again.
+
+[CocoaPods libraries]
+path: Pods
+beside: Podfile.lock
+safety: safe
+what: Libraries this Xcode project depends on.
+lose: The project won't build until you run pod install.
+
+
+# --- JavaScript
+
+[node_modules]
+path: node_modules
+beside: package.json
+safety: safe
+what: Packages this JavaScript project depends on.
+lose: The project won't run until you run its install command again, usually npm install.
+
+[npm cache]
+path: ~/.npm/_cacache
+safety: safe
+what: Copies of packages npm already downloaded.
+lose: The next npm install downloads them again.
+
+[Yarn cache]
+path: ~/Library/Caches/Yarn
+path: ~/.yarn/berry/cache
+safety: safe
+what: Copies of packages Yarn already downloaded.
+lose: The next install downloads them again.
+
+[pnpm store]
+path: ~/Library/pnpm/store
+path: ~/.local/share/pnpm/store
+safety: careful
+what: One shared copy of every package your pnpm projects use.
+lose: Projects share these files, so deleting it frees less than it looks like.
+hint: pnpm store prune
+
+[Next.js build]
+path: .next
+beside: package.json
+safety: safe
+what: Build files and cache for a Next.js site.
+lose: They come back the next time you build or run the dev server.
+
+[Node versions]
+path: ~/.nvm/versions
+safety: careful
+what: Node.js versions installed with nvm, and packages installed globally in them.
+lose: You have to reinstall the versions and global packages you still use.
+hint: nvm uninstall <version>
+
+[Playwright browsers]
+path: ~/Library/Caches/ms-playwright
+safety: careful
+what: Browsers that Playwright downloaded for automated tests.
+lose: Tests fail until you run npx playwright install.
+
+
+# --- Python
+
+[Python environment]
+path: *
+contains: pyvenv.cfg
+safety: careful
+what: A Python environment and the packages installed in it.
+lose: You have to create it again. That is only easy if the project lists its packages.
+
+[Python bytecode]
+path: __pycache__
+safety: safe
+what: Compiled copies of Python files.
+lose: Python makes them again when the code runs.
+
+[pip cache]
+path: ~/Library/Caches/pip
+safety: safe
+what: Copies of packages pip already downloaded.
+lose: The next pip install downloads them again.
+
+
+# --- Rust, Go, Java, Android
+
+[Rust build files]
+path: target
+beside: Cargo.toml
+safety: safe
+what: Everything Cargo built for this project, including the finished binaries.
+lose: They come back with the next cargo build, which starts from zero.
+hint: cargo clean
+
+[Cargo downloads]
+path: ~/.cargo/registry
+path: ~/.cargo/git
+safety: safe
+what: Source code of the Rust libraries your projects use.
+lose: Cargo downloads them again when a project needs them.
+
+[Rust toolchains]
+path: ~/.rustup/toolchains
+safety: careful
+what: Installed versions of the Rust compiler.
+lose: You can't build Rust projects until you install a toolchain again.
+hint: rustup toolchain uninstall <name>
+
+[Go build cache]
+path: ~/Library/Caches/go-build
+safety: safe
+what: Compiled pieces of Go programs.
+lose: The next go build is slower.
+
+[Go modules]
+path: ~/go/pkg/mod
+safety: safe
+what: Source code of the Go libraries your projects use.
+lose: Go downloads them again when a project needs them.
+hint: go clean -modcache
+
+[Gradle cache]
+path: ~/.gradle/caches
+safety: safe
+what: Libraries and build files that Gradle keeps for Java and Android projects.
+lose: The next build downloads and rebuilds them.
+
+[Maven repository]
+path: ~/.m2/repository
+safety: careful
+what: Java libraries Maven downloaded, plus any you installed yourself.
+lose: Downloads come back. Libraries you put there with mvn install don't.
+
+[Android SDK]
+path: ~/Library/Android/sdk
+safety: careful
+what: Tools and system images for building Android apps.
+lose: Android builds stop working until you download it again.
+hint: Remove old versions in Android Studio's SDK Manager.
+
+[Android emulators]
+path: ~/.android/avd
+safety: careful
+what: Virtual Android phones, with the apps and data on them.
+lose: Anything saved inside an emulator is gone.
+hint: Delete them in Android Studio's Device Manager.
+
+
+# --- Containers, virtual machines, AI models
+
+[Docker]
+path: ~/Library/Containers/com.docker.docker
+safety: careful
+what: All your Docker images, containers and volumes in one big disk file.
+lose: Volumes often hold databases. Those can't be downloaded again.
+hint: docker system prune
+
+[OrbStack]
+path: ~/Library/Group Containers/HUAQ24HBR6.dev.orbstack
+safety: careful
+what: OrbStack's containers, volumes and Linux machines.
+lose: Volumes often hold databases. Those can't be downloaded again.
+hint: docker system prune
+
+[Ollama models]
+path: ~/.ollama/models
+safety: careful
+what: AI models you downloaded to run on this computer.
+lose: You have to download a model again to use it.
+hint: ollama rm <model>
+
+[Hugging Face cache]
+path: ~/.cache/huggingface
+safety: careful
+what: AI models and datasets downloaded from Hugging Face.
+lose: Programs download them again when needed, which can take hours for big ones.
+
+
+# --- Apps
+
+[Homebrew downloads]
+path: ~/Library/Caches/Homebrew
+safety: safe
+what: Installers Homebrew already used.
+lose: Nothing you'll notice. Installed programs stay installed.
+hint: brew cleanup
+
+[Homebrew]
+path: /opt/homebrew
+safety: keep
+what: Programs you installed with Homebrew.
+lose: Those programs stop working.
+hint: brew uninstall <name>, or brew autoremove
+
+[JetBrains caches]
+path: ~/Library/Caches/JetBrains
+safety: careful
+what: Search indexes for IntelliJ, PyCharm and the other JetBrains editors.
+lose: Indexes are rebuilt, but Local History is stored here too and is gone for good.
+
+[App cache]
+path: ~/Library/Caches/*
+safety: careful
+what: Temporary files an app keeps so it doesn't have to download or compute them again.
+lose: Most apps rebuild this, but not every app only keeps temporary things here. Quit the app first.
+
+[Caches]
+path: ~/Library/Caches
+only: folder
+safety: keep
+what: Temporary files from all your apps.
+lose: Go inside and clear the big ones instead of deleting everything at once.
+
+[Logs]
+path: ~/Library/Logs
+safety: careful
+what: Notes that apps write about what they did and what went wrong.
+lose: Only matters if you are trying to find out why something crashed.
+
+[Editor extensions]
+path: ~/.vscode/extensions
+path: ~/.cursor/extensions
+safety: careful
+what: Extensions installed in your code editor.
+lose: You have to install them again.
+hint: Uninstall the ones you don't use from inside the editor.
+
+[iPhone backups]
+path: ~/Library/Application Support/MobileSync/Backup
+safety: careful
+what: Backups of an iPhone or iPad made on this computer.
+lose: This may be the only copy. Check that the device also backs up to iCloud.
+hint: In Finder, select the device, then Manage Backups.
+
+[Steam games]
+path: ~/Library/Application Support/Steam/steamapps
+safety: careful
+what: Installed Steam games.
+lose: You can download them again, but some games keep their saves here.
+hint: Uninstall games from inside Steam.
+
+[Minecraft]
+path: ~/Library/Application Support/minecraft
+safety: careful
+what: Minecraft, with your worlds, mods and screenshots.
+lose: Your worlds are in the saves folder. Copy it somewhere first.
+
+[Spotify downloads]
+path: ~/Library/Application Support/Spotify/PersistentCache
+safety: careful
+what: Music Spotify saved on this computer.
+lose: Offline songs have to be downloaded again.
+
+[App]
+path: /Applications/*.app
+path: ~/Applications/*.app
+safety: careful
+what: An installed app.
+lose: You have to install it again to use it. Its settings are kept in ~/Library.
+
+[Applications]
+path: /Applications
+path: ~/Applications
+only: folder
+safety: keep
+what: Your installed apps.
+lose: Every app in it.
+
+
+# --- Personal files
+
+[Home folder]
+path: ~
+only: folder
+safety: keep
+what: Everything that belongs to you on this computer.
+lose: Everything.
+
+[Trash]
+path: ~/.Trash
+path: ~/Library/Mobile Documents/.Trash
+safety: careful
+what: Files you already threw away. They use space until you empty the Trash.
+lose: Emptying the Trash is permanent.
+hint: Right-click the Trash in the Dock and choose Empty Trash.
+
+[Downloads]
+path: ~/Downloads
+only: folder
+safety: careful
+what: Files you downloaded.
+lose: Usually full of old installers, but look through it first.
+
+[Documents]
+path: ~/Documents
+safety: keep
+what: Your documents.
+lose: Your own files. If iCloud syncs this folder, deleting here deletes on all your devices.
+
+[Desktop]
+path: ~/Desktop
+safety: keep
+what: The files on your desktop.
+lose: Your own files. If iCloud syncs this folder, deleting here deletes on all your devices.
+
+[Pictures]
+path: ~/Pictures
+safety: keep
+what: Your pictures, usually including the Photos library.
+lose: Your own files, which nothing can recreate.
+
+[Movies]
+path: ~/Movies
+safety: keep
+what: Your videos, and projects from apps like iMovie.
+lose: Your own files, which nothing can recreate.
+
+[Music]
+path: ~/Music
+safety: keep
+what: Your music, and projects from apps like GarageBand.
+lose: Your own files, which nothing can recreate.
+
+[Photos library]
+path: *.photoslibrary
+path: ~/Pictures/*.photoslibrary
+safety: keep
+what: Every photo and video in the Photos app.
+lose: Your photos. If iCloud Photos is on, they can disappear from your other devices too.
+hint: Turn on Optimize Mac Storage in Photos settings.
+
+[iCloud Drive]
+path: ~/Library/Mobile Documents
+safety: keep
+what: Your iCloud Drive files and app documents.
+lose: Deleting here deletes from iCloud and all your devices.
+hint: In Finder, right-click a file and choose Remove Download.
+
+[Cloud storage]
+path: ~/Library/CloudStorage
+safety: keep
+what: Files from Google Drive, Dropbox, OneDrive or similar.
+lose: Deleting here deletes them from the cloud too.
+
+[Mail]
+path: ~/Library/Mail
+safety: keep
+what: Your emails and attachments from the Mail app.
+lose: Mail that isn't also on a server is gone.
+
+[Messages]
+path: ~/Library/Messages
+safety: keep
+what: Your iMessage and SMS history, with every photo people sent you.
+lose: Your message history.
+hint: System Settings > General > Storage > Messages lets you delete big attachments.
+
+[Git history]
+path: .git
+safety: keep
+what: The full history of a Git project.
+lose: Every commit and branch that isn't pushed somewhere else.
+
+[Keys and passwords]
+path: ~/.ssh
+path: ~/.gnupg
+path: ~/Library/Keychains
+safety: keep
+what: Keys and saved passwords.
+lose: You can get locked out of accounts and servers.
+
+[App data]
+path: ~/Library/Application Support
+path: ~/Library/Containers
+path: ~/Library/Group Containers
+only: folder
+safety: keep
+what: Settings and data from all your apps.
+lose: Look inside for the app that takes the most space.
+
+[Library]
+path: ~/Library
+only: folder
+safety: keep
+what: Where macOS and your apps keep settings, data and caches.
+lose: Look inside. Some of it can be cleaned up, but never delete the whole folder.
+
+[Developer tool]
+path: ~/.cargo
+path: ~/.rustup
+path: ~/.npm
+path: ~/.nvm
+path: ~/.gradle
+path: ~/.m2
+path: ~/.android
+path: ~/.ollama
+path: ~/.cache
+path: ~/.docker
+only: folder
+safety: keep
+what: Settings, downloads and installed programs of a developer tool.
+lose: Look inside. The downloads can usually go, but the rest is in use.
+
+[Settings]
+path: ~/.config
+safety: keep
+what: Settings for command line tools.
+lose: Those tools go back to their defaults.
+
+
+# --- System
+
+[macOS]
+path: /System
+path: /bin
+path: /sbin
+path: /usr
+path: /private/etc
+path: /private/var/db
+safety: keep
+what: The operating system.
+lose: Your Mac needs this to work.
+
+[Swap and sleep files]
+path: /private/var/vm
+safety: keep
+what: Memory that macOS moved to disk.
+lose: macOS manages this itself. Restarting often makes it smaller.
+
+[System temporary files]
+path: /private/var/folders
+path: /private/tmp
+safety: keep
+what: Temporary files from apps that are running right now.
+lose: Running apps can crash. macOS cleans this up when you restart.
+
+[Shared library]
+path: /Library
+only: folder
+safety: keep
+what: Settings and support files shared by every user on this Mac.
+lose: Apps and drivers can stop working.
+
+[Users]
+path: /Users
+only: folder
+safety: keep
+what: The home folders of everyone who uses this Mac.
+lose: Everyone's files.

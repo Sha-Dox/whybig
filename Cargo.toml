@@ -1,0 +1,15 @@
+[package]
+name = "whybig"
+version = "0.1.0"
+edition = "2024"
+description = "Shows what's filling your disk, and whether you can delete it"
+
+[dependencies]
+ratatui = "0.30.2"
+rayon = "1.12.0"
+trash = "5.4.2"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
