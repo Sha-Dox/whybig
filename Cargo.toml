@@ -2,6 +2,7 @@
 name = "whybig"
 version = "0.1.0"
 edition = "2024"
+license = "MIT"
 description = "Shows what's filling your disk, and whether you can delete it"
 
 [dependencies]

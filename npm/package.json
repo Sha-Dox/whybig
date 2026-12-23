@@ -10,6 +10,7 @@
     "directory": "npm"
   },
   "author": "Sha-dox",
+  "license": "MIT",
   "bin": { "whybig": "bin/whybig.js" },
   "files": ["bin", "native"],
   "os": ["darwin", "linux"],

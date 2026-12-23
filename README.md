@@ -76,3 +76,7 @@ The rules are in [rules.txt](rules.txt), and adding one takes no code. They're b
 - macOS blocks some folders until your terminal has Full Disk Access. whybig says how many it couldn't read.
 
 Made for macOS. The rules for other systems aren't written yet.
+
+## License
+
+[MIT](LICENSE)
