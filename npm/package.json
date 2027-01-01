@@ -1,6 +1,6 @@
 {
   "name": "whybig",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Shows what's filling your disk, and whether you can delete it",
   "keywords": ["disk", "disk-usage", "cleanup", "macos", "tui", "terminal"],
   "homepage": "https://github.com/Sha-Dox/whybig",
