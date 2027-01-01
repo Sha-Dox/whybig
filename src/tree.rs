@@ -1,34 +1,30 @@
-use std::ffi::{OsStr, OsString};
+use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Kind {
     Dir,
     File,
-    /// Files too small to list one by one.
     Rest,
 }
 
 #[derive(Debug)]
 pub struct Node {
-    pub name: OsString,
+    pub name: Box<OsStr>,
     pub kind: Kind,
     pub size: u64,
     pub files: u64,
     pub unreadable: bool,
-    /// Bitmask of the marker files (Cargo.toml, package.json...) in this folder.
-    pub markers: u64,
+    pub markers: u8,
     pub rule: Option<u16>,
-    /// The rule matched a parent folder, not this one.
     pub inherited: bool,
-    /// Sorted, biggest first.
     pub children: Vec<Node>,
 }
 
 impl Node {
     pub fn new(name: impl AsRef<OsStr>, kind: Kind) -> Self {
         Node {
-            name: name.as_ref().to_owned(),
+            name: name.as_ref().into(),
             kind,
             size: 0,
             files: 0,
@@ -57,12 +53,11 @@ impl Node {
         let mut node = self;
         for &i in index {
             node = &node.children[i];
-            path.push(&node.name);
+            path.push(&*node.name);
         }
         path
     }
 
-    /// Takes a node out and subtracts it from every folder above it.
     pub fn remove(&mut self, index: &[usize]) -> Node {
         let (&i, rest) = index.split_first().expect("the root can't be removed");
         let gone = if rest.is_empty() {
@@ -75,7 +70,6 @@ impl Node {
         gone
     }
 
-    /// Position after re-sorting a folder, so the cursor can follow it.
     pub fn resort(&mut self, index: &[usize]) -> Vec<usize> {
         let Some((&i, rest)) = index.split_first() else { return Vec::new() };
         let mut out = vec![0];
@@ -110,6 +104,6 @@ mod tests {
         assert_eq!((root.size, root.files), (45, 2));
         let moved = root.resort(&[0]);
         assert_eq!(moved, [1]);
-        assert_eq!(root.at(&moved).name, "a");
+        assert_eq!(&*root.at(&moved).name, "a");
     }
 }

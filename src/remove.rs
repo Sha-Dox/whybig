@@ -1,7 +1,5 @@
 use std::path::Path;
 
-/// Moves one file or folder to the Trash. The checks repeat what the interface
-/// already does, because the disk may have changed since the scan.
 pub fn to_trash(path: &Path) -> Result<(), String> {
     let meta = path.symlink_metadata().map_err(|_| "It's already gone. Scan again to update the sizes.")?;
     let parent = path.parent().ok_or("The whole disk can't be moved to the Trash.")?;
@@ -14,7 +12,7 @@ pub fn to_trash(path: &Path) -> Result<(), String> {
     let mut trash = trash::TrashContext::default();
     #[cfg(target_os = "macos")]
     {
-        // The default asks Finder to do it, which needs an extra permission.
+        // going through Finder needs an extra permission
         use trash::macos::{DeleteMethod, TrashContextExtMacos};
         trash.set_delete_method(DeleteMethod::NsFileManager);
     }

@@ -6,11 +6,15 @@ license = "MIT"
 description = "Shows what's filling your disk, and whether you can delete it"
 
 [dependencies]
-ratatui = "0.30.2"
+ratatui = { version = "0.30.2", default-features = false, features = ["crossterm", "layout-cache"] }
 rayon = "1.12.0"
 trash = "5.4.2"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+libc = "0.2"
 
 [profile.release]
 lto = true
 codegen-units = 1
 strip = true
+panic = "abort"

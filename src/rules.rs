@@ -35,7 +35,6 @@ impl Pattern {
         self.parts.iter().zip(tail).all(|(p, name)| glob(p, name))
     }
 
-    /// When several rules match, the most exact one wins.
     fn weight(&self) -> usize {
         let exact = self.parts.iter().filter(|p| !p.contains('*')).count();
         self.anchored as usize * 1000 + self.parts.len() * 10 + exact
@@ -58,27 +57,24 @@ pub struct Rule {
     pub lose: String,
     pub hint: Option<String>,
     folder_only: bool,
-    beside: u64,
-    contains: u64,
+    beside: u8,
+    contains: u8,
     patterns: Vec<Pattern>,
 }
 
 pub struct Rules {
     list: Vec<Rule>,
     markers: Vec<String>,
-    /// Rules by the last part of their path, so most folders need one lookup.
     by_name: HashMap<String, Vec<(usize, usize)>>,
     wildcards: Vec<(usize, usize)>,
     home: Vec<String>,
 }
 
-/// What we know about the folders above the one being looked at.
 #[derive(Clone, Copy, Default)]
 struct Above {
     rule: Option<u16>,
-    markers: u64,
-    /// Inside an app, a hidden folder or the system. A node_modules in there
-    /// belongs to a program, and deleting it would break that program.
+    markers: u8,
+    // in an app, a hidden folder or the system, where node_modules isn't yours to delete
     managed: bool,
 }
 
@@ -175,17 +171,16 @@ impl Rules {
         }
     }
 
-    fn marker(&mut self, name: &str) -> u64 {
+    fn marker(&mut self, name: &str) -> u8 {
         let i = self.markers.iter().position(|m| m == name).unwrap_or_else(|| {
             self.markers.push(name.into());
             self.markers.len() - 1
         });
-        assert!(i < 64, "too many marker files");
+        assert!(i < 8, "too many marker files");
         1 << i
     }
 
-    /// The bit for a file name, or 0 if no rule cares about it.
-    pub fn marker_bit(&self, name: &std::ffi::OsStr) -> u64 {
+    pub fn marker_bit(&self, name: &std::ffi::OsStr) -> u8 {
         self.markers.iter().position(|m| name == m.as_str()).map_or(0, |i| 1 << i)
     }
 
@@ -197,10 +192,7 @@ impl Rules {
         self.get(node).map_or(Safety::Unknown, |r| r.safety)
     }
 
-    /// Labels the whole tree. `root` is where the tree was scanned from.
     pub fn annotate(&self, tree: &mut Node, root: &Path) {
-        // Walk down to the root first: scanning a folder inside DerivedData
-        // should still say it's DerivedData.
         let mut above = Above::default();
         let mut path = Vec::new();
         let mut on_disk = std::path::PathBuf::from("/");
@@ -234,7 +226,7 @@ impl Rules {
         }
     }
 
-    fn descend(&self, path: &[String], rule: Option<u16>, markers: u64, above: Above) -> Above {
+    fn descend(&self, path: &[String], rule: Option<u16>, markers: u8, above: Above) -> Above {
         Above {
             rule: rule.filter(|&r| !self.list[r as usize].folder_only),
             markers,
@@ -252,7 +244,7 @@ impl Rules {
             || (path.len() == self.home.len() + 1 && path.starts_with(&self.home) && name == "Library")
     }
 
-    fn find(&self, path: &[String], markers: u64, above: Above) -> (Option<u16>, bool) {
+    fn find(&self, path: &[String], markers: u8, above: Above) -> (Option<u16>, bool) {
         let disposable = above.rule.is_some_and(|r| self.list[r as usize].safety != Safety::Keep);
         let named = path.last().and_then(|n| self.by_name.get(n)).into_iter().flatten();
         let best = named
@@ -280,7 +272,7 @@ mod tests {
         Rules::parse(include_str!("../rules.txt"), Path::new("/Users/sam")).unwrap()
     }
 
-    /// Builds a chain of folders. "name+file" puts a marker file in that folder.
+    // "name+file" puts a marker file in that folder
     fn check(path: &str) -> (Option<String>, Safety) {
         let rules = rules();
         let mut parts = path.split('/').filter(|p| !p.is_empty()).rev();
@@ -329,7 +321,6 @@ mod tests {
         assert_eq!(check("/Users/sam/code/node_modules").1, Safety::Unknown);
         assert_eq!(check("/Users/sam/stuff").1, Safety::Unknown);
         assert_eq!(check("/Users/sam/Library/Application Support/Foo").1, Safety::Unknown);
-        // someone else's home folder
         assert_eq!(check("/Users/kim/Library/Developer/Xcode/DerivedData").1, Safety::Unknown);
     }
 

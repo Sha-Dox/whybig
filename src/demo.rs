@@ -1,5 +1,3 @@
-//! A made-up disk for --demo. Nothing here touches real files.
-
 use crate::rules::Rules;
 use crate::scan::Progress;
 use crate::tree::{Kind, Node};
@@ -65,7 +63,7 @@ fn insert(node: &mut Node, folder: &str, file: &str, size: u64, files: u64, rule
         return;
     }
     let (name, rest) = folder.split_once('/').unwrap_or((folder, ""));
-    let i = node.children.iter().position(|c| c.name == name).unwrap_or_else(|| {
+    let i = node.children.iter().position(|c| *c.name == *name).unwrap_or_else(|| {
         node.children.push(Node::new(name, Kind::Dir));
         node.children.len() - 1
     });

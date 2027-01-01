@@ -1,6 +1,5 @@
 use ratatui::layout::Rect;
 
-/// Terminal cells are about twice as tall as they are wide.
 const CELL: f64 = 2.0;
 
 struct Space {
@@ -10,8 +9,7 @@ struct Space {
     h: f64,
 }
 
-/// Squarified treemap (Bruls, Huizing, van Wijk). `sizes` must be sorted,
-/// biggest first. Boxes too small to draw come back empty.
+// Squarified treemap (Bruls, Huizing, van Wijk), sizes sorted biggest first.
 pub fn layout(area: Rect, sizes: &[u64]) -> Vec<Rect> {
     let mut out = Vec::with_capacity(sizes.len());
     let total: u64 = sizes.iter().sum();
@@ -25,7 +23,6 @@ pub fn layout(area: Rect, sizes: &[u64]) -> Vec<Rect> {
             out.resize(sizes.len(), Rect::default());
             break;
         }
-        // Add boxes to this strip for as long as that makes them squarer.
         let (mut n, mut sum) = (1, rest[0] as f64 * scale);
         let worst = |sum: f64, max: f64, min: f64| {
             let s = side * side;
@@ -52,7 +49,6 @@ pub fn layout(area: Rect, sizes: &[u64]) -> Vec<Rect> {
                 (left.x + along, left.y, len, depth)
             };
             along += len;
-            // Rounding edges, not widths, keeps neighbours touching.
             let (x0, x1) = (x.round() as u16, ((x + w).round() as u16).min(area.width));
             let (y0, y1) = ((y / CELL).round() as u16, (((y + h) / CELL).round() as u16).min(area.height));
             out.push(Rect::new(area.x + x0, area.y + y0, x1.saturating_sub(x0), y1.saturating_sub(y0)));

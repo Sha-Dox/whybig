@@ -1,4 +1,5 @@
 mod demo;
+mod list;
 mod remove;
 mod rules;
 mod scan;
@@ -67,8 +68,11 @@ fn main() -> ExitCode {
             scan::scan(&root, &rules, &progress)
         };
         return match tree {
-            // A closed pipe (whybig --plain | head) is not worth reporting.
-            Ok(tree) => print(&tree, &root, &home, &rules).map_or(ExitCode::SUCCESS, |_| ExitCode::SUCCESS),
+            Ok(tree) => {
+                let _ = print(&tree, &root, &home, &rules);
+                std::mem::forget(tree);
+                ExitCode::SUCCESS
+            }
             Err(e) => fail(&format!("{}: {e}", root.display())),
         };
     }
@@ -102,12 +106,9 @@ fn print(tree: &Node, root: &Path, home: &Path, rules: &Rules) -> std::io::Resul
     Ok(())
 }
 
-/// Every folder marked SAFE or CAREFUL, biggest first. Doesn't look inside the
-/// ones it finds, so the sizes can be added up.
 pub fn find_known(tree: &Node, rules: &Rules) -> Vec<Vec<usize>> {
     fn walk(node: &Node, rules: &Rules, index: &mut Vec<usize>, out: &mut Vec<(u64, Vec<usize>)>) {
         for (i, child) in node.children.iter().enumerate() {
-            // Sorted by size, so the rest is even smaller.
             if child.size < 1_000_000 {
                 break;
             }
@@ -125,7 +126,6 @@ pub fn find_known(tree: &Node, rules: &Rules) -> Vec<Vec<usize>> {
     out.into_iter().map(|(_, index)| index).collect()
 }
 
-/// Decimal units, the same as Finder.
 pub fn size(bytes: u64) -> String {
     let mut n = bytes as f64;
     for unit in ["B", "KB", "MB", "GB"] {

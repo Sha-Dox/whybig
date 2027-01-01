@@ -56,9 +56,7 @@ struct App {
     rules: Rules,
     demo: bool,
     tree: Node,
-    /// The open folder, as positions in the tree.
     here: Vec<usize>,
-    /// Showing everything recognized on the disk instead of one folder.
     known: bool,
     rows: Vec<Vec<usize>>,
     picked: usize,
@@ -68,8 +66,8 @@ struct App {
     status: Option<String>,
     safe_total: u64,
     unreadable: u64,
-    // Where things were drawn last, for the mouse.
     list_area: Rect,
+    map_area: Rect,
     tiles: Vec<Rect>,
 }
 
@@ -113,6 +111,7 @@ fn session(terminal: &mut DefaultTerminal, root: PathBuf, home: PathBuf, rules: 
         safe_total: 0,
         unreadable: progress.denied.load(Relaxed),
         list_area: Rect::default(),
+        map_area: Rect::default(),
         tiles: Vec::new(),
     };
     app.count_safe();
@@ -123,8 +122,12 @@ fn session(terminal: &mut DefaultTerminal, root: PathBuf, home: PathBuf, rules: 
             commas(app.unreadable)
         ));
     }
+    let mut redraw = true;
     loop {
-        terminal.draw(|frame| app.draw(frame))?;
+        if redraw {
+            terminal.draw(|frame| app.draw(frame))?;
+        }
+        redraw = true;
         match event::read()? {
             Event::Key(key) if key.kind != KeyEventKind::Release => {
                 let ctrl_c = key.code == KeyCode::Char('c') && key.modifiers.contains(KeyModifiers::CONTROL);
@@ -136,18 +139,17 @@ fn session(terminal: &mut DefaultTerminal, root: PathBuf, home: PathBuf, rules: 
                 MouseEventKind::Down(MouseButton::Left) => app.click(Position::new(mouse.column, mouse.row)),
                 MouseEventKind::ScrollDown => app.step(1),
                 MouseEventKind::ScrollUp => app.step(-1),
-                _ => {}
+                _ => redraw = false,
             },
-            _ => {}
+            Event::Resize(..) => {}
+            _ => redraw = false,
         }
     }
-    // Freeing a few million nodes takes a noticeable moment. The process is
-    // about to end anyway.
+    // freeing millions of nodes is slow and we're exiting anyway
     std::mem::forget(app.tree);
     Ok(())
 }
 
-/// Runs the scan on another thread and shows how it's going. None if cancelled.
 fn watch_scan(
     terminal: &mut DefaultTerminal,
     title: &str,
@@ -230,6 +232,7 @@ impl App {
             (0..count).map(|i| [&self.here[..], &[i]].concat()).collect()
         };
         self.picked = self.picked.min(self.rows.len().saturating_sub(1));
+        self.tiles.clear();
     }
 
     fn count_safe(&mut self) {
@@ -287,7 +290,6 @@ impl App {
         }
     }
 
-    /// Returns false to quit.
     fn key(&mut self, key: KeyCode) -> bool {
         self.status = None;
         if self.popup != Popup::None {
@@ -383,7 +385,6 @@ impl App {
             return;
         }
         let gone = self.tree.remove(&self.rows[self.picked]);
-        // Stay in the same folder, even if it's now smaller than its neighbours.
         self.here = if self.known { Vec::new() } else { self.tree.resort(&self.here) };
         self.count_safe();
         self.fill();
@@ -419,7 +420,6 @@ impl App {
         };
         split_line(frame, head, left, right);
 
-        // Too narrow for two panes: show the list, and tab still gets the map.
         let view = if self.view == View::Both && body.width < 90 { View::List } else { self.view };
         let (list, map) = match view {
             View::List => (body, Rect::default()),
@@ -448,7 +448,6 @@ impl App {
                 ("q", "quit"),
             ]),
         };
-        // Long messages use the empty line above too.
         let mut area = foot;
         if self.status.is_some() && foot_line.width() > foot.width as usize {
             area = Rect { y: foot.y - 1, height: 2, ..foot };
@@ -501,7 +500,6 @@ impl App {
                 }
             }
             if i == self.picked {
-                // Everything after the bar, which would look wrong inverted.
                 for span in &mut line.spans[3..] {
                     span.style = span.style.add_modifier(Modifier::REVERSED);
                 }
@@ -511,8 +509,11 @@ impl App {
     }
 
     fn draw_map(&mut self, frame: &mut Frame, area: Rect) {
-        let sizes: Vec<u64> = self.rows.iter().map(|index| self.tree.at(index).size).collect();
-        self.tiles = treemap::layout(area, &sizes);
+        if self.tiles.len() != self.rows.len() || area != self.map_area {
+            let sizes: Vec<u64> = self.rows.iter().map(|index| self.tree.at(index).size).collect();
+            self.tiles = treemap::layout(area, &sizes);
+            self.map_area = area;
+        }
         for (i, &tile) in self.tiles.iter().enumerate() {
             if tile.is_empty() {
                 continue;
@@ -522,8 +523,6 @@ impl App {
             let (back, front) =
                 if i == self.picked { (colors.picked, Color::Indexed(16)) } else { (colors.tile, Color::Indexed(255)) };
 
-            // A one-column gap on the right and half a row at the bottom, which
-            // look about the same size.
             let wide = if tile.width > 1 { tile.width - 1 } else { 1 };
             let gap = tile.height > 1;
             let buf = frame.buffer_mut();
@@ -553,7 +552,6 @@ impl App {
         }
     }
 
-    /// What the selected thing is, and what happens if it's deleted.
     fn explain(&self, node: &Node) -> (String, String) {
         if node.unreadable {
             return ("macOS didn't allow reading this folder, so its real size isn't known.".into(), String::new());
@@ -654,7 +652,6 @@ fn popup(frame: &mut Frame, title: &str, lines: Vec<Line>, bottom: &str) {
     let screen = frame.area();
     let width = screen.width.saturating_sub(4).min(72);
     let inside = width.saturating_sub(4).max(1) as usize;
-    // Wrapping at words can need one more line than the plain division says.
     let rows: usize = lines.iter().map(|l| if l.width() > inside { l.width() / inside + 2 } else { 1 }).sum();
     let height = (rows as u16 + 2).min(screen.height);
     let area = Rect::new((screen.width - width) / 2, (screen.height - height) / 2, width, height);
@@ -682,7 +679,6 @@ fn keys(list: &[(&'static str, &'static str)]) -> Line<'static> {
     line
 }
 
-/// A bar `width` cells wide, drawn in eighths of a cell.
 fn bar(value: u64, max: u64, width: usize) -> String {
     const PARTS: [&str; 8] = ["", "▏", "▎", "▍", "▌", "▋", "▊", "▉"];
     let eighths = (value as f64 / max.max(1) as f64 * (width * 8) as f64).round() as usize;
@@ -704,7 +700,6 @@ pub fn name(node: &Node) -> String {
     }
 }
 
-/// Shortens text to fit, keeping the end of paths and the start of names.
 fn cut(text: &str, width: usize) -> String {
     if Span::raw(text).width() <= width {
         return text.into();

@@ -1,6 +1,5 @@
 #!/bin/sh
-# Builds every platform and puts the programs where the npm package expects them.
-# Needs a Mac, and the four targets below added with rustup.
+# needs a Mac with the four targets below added in rustup
 set -e
 cd "$(dirname "$0")/.."
 
